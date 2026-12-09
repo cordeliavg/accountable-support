@@ -20,7 +20,7 @@ npm run dev
 
 The first run installs the packages it needs, which takes a minute. Then open http://localhost:5180. The backend's API runs on http://localhost:8780.
 
-The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations, about 150 tickets from the past three months, and satisfaction ratings on most of the solved tickets. Every change is saved there, so it's still there after a refresh or a restart.
+The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations, about 150 tickets from the past three months, satisfaction ratings on most of the solved tickets, and 17 knowledge base articles linked to some of the tickets. Every change is saved there, so it's still there after a refresh or a restart.
 
 ### What it does so far
 
@@ -33,6 +33,8 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Reply, note or customer's answer**: from the ticket, write a reply to the customer, add an internal note, or record what the customer answered by email or phone, and set the next status at the same time. Replies and notes are written as the ticket's assignee; on an unassigned ticket you choose who is writing, and the ticket is assigned to them. The first reply sets when the ticket was first answered; a note doesn't.
 - **Change a ticket**: set its status, priority or assignee from the panel on the right. Solving a ticket records when it was solved.
 - **Customer satisfaction**: every solved ticket has a private link to a satisfaction page, where the customer rates the answer from 1 to 5 and can leave a comment. The page is meant for customers, so it has no menu. No email is sent yet. The ticket list has a Rating column with each rating, and the comment shows when you point at it. A ticket that's opened again keeps its rating, and the customer can rate it again once it's solved.
+- **Knowledge base**, in the sidebar: help articles with a title, a category and the text. Search titles and text, filter by category, and open an article to see the tickets linked to it. **New article** writes one and **Edit** changes it. Leave a blank line between paragraphs, and start lines with 1., 2., 3. for steps or with - for a list.
+  If your database was made before the knowledge base was added, the knowledge base starts empty. Run `npm run seed` to get the sample articles.
 
 ### Other commands
 
