@@ -149,3 +149,33 @@ def test_satisfaction_reads_a_ratings_table(engine):
 def test_weeks_must_be_in_range(client):
     assert client.get("/api/dashboard", params={"weeks": 0}).status_code == 422
     assert client.get("/api/dashboard", params={"weeks": 53}).status_code == 422
+
+
+def test_satisfaction_uses_when_it_was_rated(engine):
+    md = MetaData()
+    surveys = Table(
+        "test_surveys",
+        md,
+        Column("id", Integer, primary_key=True),
+        Column("ticket_id", Integer),
+        Column("rating", Integer, nullable=True),
+        Column("created_at", UTCDateTime),
+        Column("rated_at", UTCDateTime, nullable=True),
+    )
+    md.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(
+            insert(surveys),
+            [
+                # Link made two weeks ago, rated this week.
+                {"ticket_id": 1001, "rating": 5, "created_at": NOW - timedelta(weeks=2), "rated_at": NOW},
+                # Not rated yet.
+                {"ticket_id": 1002, "rating": None, "created_at": NOW - timedelta(hours=1), "rated_at": None},
+            ],
+        )
+        data = build_dashboard(conn, NOW, 13, find_ratings_table(md.tables.values()))
+
+    assert data.weeks[-1].ratings == 1
+    assert data.weeks[-1].satisfaction == 5
+    assert data.weeks[-3].ratings == 0
+    assert data.totals.ratings == 1

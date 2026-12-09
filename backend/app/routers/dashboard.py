@@ -96,8 +96,8 @@ def hours_between(start: datetime, end: datetime) -> float:
 def find_ratings_table(tables: Iterable[Table]) -> Table | None:
     """The table that holds customer ratings, once the satisfaction feature has added one.
 
-    It's the table with a ticket_id, an integer rating and when it was given (created_at, rated_at or
-    submitted_at). Looking for it by shape keeps the dashboard working before and after that feature merges.
+    It's the table with a ticket_id, an integer rating and when it was given (rated_at, submitted_at or
+    created_at). Looking for it by shape keeps the dashboard working before and after that feature merges.
     """
     for table in tables:
         cols = table.c
@@ -107,7 +107,8 @@ def find_ratings_table(tables: Iterable[Table]) -> Table | None:
 
 
 def ratings_time_column(table: Table):
-    for name in ("created_at", "rated_at", "submitted_at"):
+    # When it was rated comes first: a created_at may be when the survey link was made.
+    for name in ("rated_at", "submitted_at", "created_at"):
         if name in table.c:
             return table.c[name]
     return None
