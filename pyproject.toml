@@ -1,0 +1,31 @@
+[project]
+name = "accountable-support"
+version = "0.1.0"
+description = "Accountable Support: the ticket system for the Accountable support team"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "sqlalchemy",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2",
+    "mypy",
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+
+[tool.mypy]
+mypy_path = "backend"
+packages = ["app"]
+strict = false
+check_untyped_defs = true
+ignore_missing_imports = true
