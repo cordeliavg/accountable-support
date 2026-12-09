@@ -29,6 +29,9 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Filters** by status, priority, organization and assignee (including unassigned). The search, filters and sort are kept in the address, so a refresh keeps them.
 - **Sorting** by any column. Click a column heading, and click again to reverse it.
 - **New ticket**: add a ticket for a customer who emailed or phoned, with its priority, assignee and the customer's message.
+- **Ticket page**: click a ticket in the list to open it. It shows the whole conversation, oldest first: the customer's messages, the team's replies, internal notes (on a yellow background, only for the team) and every change of status, priority or assignee.
+- **Reply, note or customer's answer**: from the ticket, write a reply to the customer, add an internal note, or record what the customer answered by email or phone, and set the next status at the same time. Replies and notes are written as the ticket's assignee; on an unassigned ticket you choose who is writing, and the ticket is assigned to them. The first reply sets when the ticket was first answered; a note doesn't.
+- **Change a ticket**: set its status, priority or assignee from the panel on the right. Solving a ticket records when it was solved.
 
 ### Other commands
 

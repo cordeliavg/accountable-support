@@ -9,6 +9,8 @@ const paths = {
   sortUp: "M8 14l4-4 4 4",
   sortDown: "M8 10l4 4 4-4",
   sortNone: "M8 9.5l4-3.5 4 3.5 M8 14.5l4 3.5 4-3.5",
+  back: "M19 12H5 M11 6l-6 6 6 6",
+  lock: "M6 11h12v9H6Z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
 } as const;
 
 export type IconName = keyof typeof paths;

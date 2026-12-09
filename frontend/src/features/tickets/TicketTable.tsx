@@ -1,3 +1,5 @@
+import { Link, useLocation, useNavigate } from "react-router";
+
 import type { SortKey, SortOrder, TicketSummary } from "../../api/types";
 import { PriorityBadge, StatusBadge } from "../../components/Badge";
 import { Icon } from "../../components/Icon";
@@ -45,6 +47,11 @@ function When({ iso }: { iso: string }) {
 }
 
 export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) {
+  const navigate = useNavigate();
+  // The ticket page uses this to go back to the list with the same search and filters.
+  const from = useLocation().search;
+  const open = (number: number) => navigate(`/tickets/${number}`, { state: { from } });
+
   return (
     <div className="table-wrap">
       <table className="tickets">
@@ -57,9 +64,20 @@ export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) 
         </thead>
         <tbody>
           {tickets.map((t) => (
-            <tr key={t.number} className={highlight === t.number ? "row-new" : undefined}>
+            <tr
+              key={t.number}
+              className={`row-link${highlight === t.number ? " row-new" : ""}`}
+              onClick={(e) => {
+                // Let people select text in a row without opening the ticket.
+                if (!window.getSelection()?.toString() && !(e.target as HTMLElement).closest("a")) open(t.number);
+              }}
+            >
               <td className="col-number mono">{t.number}</td>
-              <td className="col-subject">{t.subject}</td>
+              <td className="col-subject">
+                <Link to={`/tickets/${t.number}`} state={{ from }} className="subject-link">
+                  {t.subject}
+                </Link>
+              </td>
               <td className="nowrap">{t.contact.name}</td>
               <td className="muted">{t.organization.name}</td>
               <td>

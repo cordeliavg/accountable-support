@@ -25,11 +25,14 @@ A ticket's number is its id, starting at 1001. Its timeline is in `ticket_events
 
 `tickets.first_answered_at` is the time of the first `reply`, `solved_at` is when the status became Solved, and `updated_at` is the time of the latest event. The sample data keeps these in step with the timeline.
 
+`routers/ticket_detail.py` has the timeline (`GET /api/tickets/{number}/timeline`), replies, notes and customer answers (`POST .../replies`, `.../notes`, `.../customer-messages`) and changes (`PATCH /api/tickets/{number}`). They keep `first_answered_at`, `solved_at` and `updated_at` in step with the timeline. A change is recorded as made by the ticket's assignee, or with no agent when nobody has it.
+
 `routers/tickets.py` has `ticket_summary_query()` and `to_summary()`, which other routes can reuse to return a ticket with its customer, organization and assignee.
 
 ## Frontend (`frontend/src`)
 
 - `features/<name>/route.tsx` default-exports a `FeatureRoute` (or a list of them) with a `path`, an `element`, and optionally a `nav` entry for the sidebar with an `order`. They're picked up automatically; the ticket list uses order 10.
+- `features/ticket-detail/`: the ticket page at `/tickets/:number`. Other features add to it without editing it: a feature folder's `ticket-sections.tsx` default-exports a `TicketSection` (or a list) with a `placement` of `header` (small, next to the status and priority), `sidebar` (a card under the ticket's details) or `main` (a panel under the conversation), an `order` and a `Component` that gets the `ticket`. See `features/ticket-detail/sections.ts`.
 - `api/`: the fetch client, shared types and TanStack Query hooks. Invalidate `ticketKeys.all` after anything that changes a ticket.
 - `components/`: the layout, badges and icons.
 - `styles/global.css`: the brand colors and fonts as CSS variables, and the shared styles.

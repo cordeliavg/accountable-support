@@ -464,6 +464,20 @@ table.tickets {
   min-width: 240px;
 }
 
+.tickets .row-link {
+  cursor: pointer;
+}
+
+.subject-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.subject-link:hover,
+.subject-link:focus-visible {
+  text-decoration: underline;
+}
+
 .row-new td {
   animation: flash 2.4s ease-out;
 }
