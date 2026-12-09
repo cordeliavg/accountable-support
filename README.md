@@ -20,7 +20,7 @@ npm run dev
 
 The first run installs the packages it needs, which takes a minute. Then open http://localhost:5180. The backend's API runs on http://localhost:8780.
 
-The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations and about 150 tickets from the past three months. Every change is saved there, so it's still there after a refresh or a restart.
+The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations, about 150 tickets from the past three months, and 17 knowledge base articles linked to some of those tickets. Every change is saved there, so it's still there after a refresh or a restart.
 
 ### What it does so far
 
@@ -29,6 +29,8 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Filters** by status, priority, organization and assignee (including unassigned). The search, filters and sort are kept in the address, so a refresh keeps them.
 - **Sorting** by any column. Click a column heading, and click again to reverse it.
 - **New ticket**: add a ticket for a customer who emailed or phoned, with its priority, assignee and the customer's message.
+- **Knowledge base**, in the sidebar: help articles with a title, a category and the text. Search titles and text, filter by category, and open an article to see the tickets linked to it. **New article** writes one and **Edit** changes it. Leave a blank line between paragraphs, and start lines with 1., 2., 3. for steps or with - for a list.
+  If your database was made before the knowledge base was added, the knowledge base starts empty. Run `npm run seed` to get the sample articles.
 
 ### Other commands
 
