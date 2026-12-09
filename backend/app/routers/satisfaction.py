@@ -80,10 +80,10 @@ def list_ratings(conn: Conn) -> list[Rating]:
     """Every rating, newest first, for the ticket list and the dashboard."""
     rows = conn.execute(
         select(satisfaction_surveys)
-        .where(satisfaction_surveys.c.score.is_not(None))
+        .where(satisfaction_surveys.c.rating.is_not(None))
         .order_by(satisfaction_surveys.c.rated_at.desc(), satisfaction_surveys.c.ticket_id.desc())
     )
-    return [Rating(ticket_number=r.ticket_id, score=r.score, comment=r.comment, rated_at=r.rated_at) for r in rows]
+    return [Rating(ticket_number=r.ticket_id, score=r.rating, comment=r.comment, rated_at=r.rated_at) for r in rows]
 
 
 def ensure_survey(conn: Connection, number: int) -> str:
@@ -108,7 +108,7 @@ def get_ticket_satisfaction(number: int, conn: Conn) -> TicketSatisfaction:
     return TicketSatisfaction(
         ticket_number=number,
         link=link,
-        score=row.score if row else None,
+        score=row.rating if row else None,
         comment=row.comment if row else None,
         rated_at=row.rated_at if row else None,
     )
@@ -138,7 +138,7 @@ def load_survey(conn: Connection, token: str) -> Survey:
         organization_name=row.organization_name,
         solved_at=row.solved_at,
         can_rate=row.status == "Solved",
-        score=row.score,
+        score=row.rating,
         comment=row.comment,
         rated_at=row.rated_at,
     )
@@ -159,6 +159,6 @@ def rate(token: str, body: RatingIn, conn: Conn) -> Survey:
     conn.execute(
         update(satisfaction_surveys)
         .where(satisfaction_surveys.c.token == token)
-        .values(score=body.score, comment=body.comment, rated_at=utcnow())
+        .values(rating=body.score, comment=body.comment, rated_at=utcnow())
     )
     return load_survey(conn, token)

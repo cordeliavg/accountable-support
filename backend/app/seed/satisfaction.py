@@ -73,14 +73,14 @@ def seed(conn: Connection, ctx: SeedContext) -> None:
             "ticket_id": t.id,
             "token": f"{rng.getrandbits(128):032x}",
             "created_at": t.solved_at,
-            "score": None,
+            "rating": None,
             "comment": None,
             "rated_at": None,
         }
         rated_at = t.solved_at + timedelta(hours=rng.uniform(0.5, 48))
         if rng.random() < RATED_SHARE and rated_at < ctx.now:
             score = pick_score(rng, late)
-            row["score"] = score
+            row["rating"] = score
             row["rated_at"] = rated_at
             if rng.random() < COMMENT_SHARE or score <= 2:
                 row["comment"] = rng.choice(COMMENTS[score])
