@@ -1,0 +1,243 @@
+/* Customer satisfaction: ratings in the ticket list, the ticket panel and the customer's page. */
+
+.small {
+  font-size: 0.85rem;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.stars-good {
+  color: var(--sea-green-dark);
+}
+
+.stars-okay {
+  color: var(--marigold-dark);
+}
+
+.stars-poor {
+  color: #c4254d;
+}
+
+.tickets .col-rating {
+  width: 84px;
+  white-space: nowrap;
+}
+
+.rating-badge {
+  /* Keeps the hidden label inside the table, so it can't widen the page. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: default;
+}
+
+.rating-good {
+  background: var(--sea-green-soft);
+  color: var(--midnight);
+}
+
+.rating-good svg:first-child {
+  color: var(--sea-green-dark);
+}
+
+.rating-okay {
+  background: var(--marigold-soft);
+  color: var(--midnight);
+}
+
+.rating-okay svg:first-child {
+  color: var(--marigold-dark);
+}
+
+.rating-poor {
+  background: var(--raspberry-soft);
+  color: var(--midnight);
+}
+
+.rating-poor svg:first-child {
+  color: #c4254d;
+}
+
+.rating-badge svg:last-child:not(:first-child) {
+  color: var(--ink-muted);
+}
+
+/* The panel on the ticket page */
+
+.satisfaction-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.satisfaction-rating {
+  display: grid;
+  gap: 8px;
+}
+
+.satisfaction-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.satisfaction-comment {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-small);
+  background: var(--page);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.satisfaction-link {
+  display: grid;
+  gap: 6px;
+}
+
+.satisfaction-link-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.satisfaction-link-actions a {
+  text-decoration: none;
+}
+
+/* The customer's page */
+
+.survey-page {
+  min-height: 100vh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 28px;
+  padding: 48px 24px;
+  background: var(--page);
+}
+
+.survey-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.survey-brand .brand-name {
+  color: var(--midnight);
+}
+
+.survey-brand .brand-product {
+  color: var(--sea-green-dark);
+}
+
+.survey-card {
+  width: min(620px, 100%);
+  padding: 36px 40px 40px;
+  display: grid;
+  gap: 24px;
+}
+
+.survey-ticket {
+  display: grid;
+  gap: 4px;
+}
+
+.survey-ticket h1 {
+  font-size: 1.5rem;
+}
+
+.survey-form {
+  display: grid;
+  gap: 24px;
+}
+
+.score-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.score-picker legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.score-options {
+  display: flex;
+  gap: 10px;
+}
+
+.score-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 72px;
+  padding: 12px 0 8px;
+  border-radius: var(--radius-small);
+  background: var(--page);
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.score-option:hover {
+  background: var(--line);
+}
+
+.score-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.score-option:has(input:focus-visible) {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.score-option.score-on {
+  background: var(--marigold-soft);
+  color: var(--marigold-dark);
+}
+
+.score-option.score-on svg {
+  color: var(--marigold);
+  stroke: var(--marigold-dark);
+}
+
+.score-number {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.score-caption {
+  min-height: 1.5em;
+}
+
+.survey-thanks {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-small);
+  background: var(--sea-green-soft);
+}
+
+.survey-card .link-button {
+  justify-self: start;
+  padding-left: 0;
+}

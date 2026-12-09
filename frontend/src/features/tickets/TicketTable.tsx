@@ -1,6 +1,8 @@
+import type { Rating } from "../../api/satisfaction";
 import type { SortKey, SortOrder, TicketSummary } from "../../api/types";
 import { PriorityBadge, StatusBadge } from "../../components/Badge";
 import { Icon } from "../../components/Icon";
+import { RatingBadge } from "../satisfaction/Stars";
 import { formatDateTime, initials, timeAgo } from "../../lib/format";
 import { SlaCell } from "../sla/SlaBadge";
 import { useNow } from "../sla/useNow";
@@ -11,6 +13,8 @@ interface Props {
   order: SortOrder;
   onSort: (sort: SortKey) => void;
   highlight?: number | null;
+  /** Customer satisfaction ratings by ticket number. */
+  ratings?: Map<number, Rating>;
 }
 
 const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
@@ -46,7 +50,13 @@ function When({ iso }: { iso: string }) {
   );
 }
 
-export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) {
+function RatingCell({ ticket, rating }: { ticket: TicketSummary; rating?: Rating }) {
+  if (rating) return <RatingBadge rating={rating} />;
+  if (ticket.status === "Solved") return <span className="muted small">Not rated</span>;
+  return null;
+}
+
+export function TicketTable({ tickets, sort, order, onSort, highlight, ratings }: Props) {
   const now = useNow();
   return (
     <div className="table-wrap">
@@ -61,6 +71,9 @@ export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) 
                 </th>
               ),
             ])}
+            <th scope="col" className="col-rating">
+              Rating
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -96,6 +109,9 @@ export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) 
               </td>
               <td className="nowrap">
                 <When iso={t.updated_at} />
+              </td>
+              <td className="col-rating">
+                <RatingCell ticket={t} rating={ratings?.get(t.number)} />
               </td>
             </tr>
           ))}

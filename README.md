@@ -20,7 +20,7 @@ npm run dev
 
 The first run installs the packages it needs, which takes a minute. Then open http://localhost:5180. The backend's API runs on http://localhost:8780.
 
-The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations and about 150 tickets from the past three months. Every change is saved there, so it's still there after a refresh or a restart.
+The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations, about 150 tickets from the past three months, and satisfaction ratings on most of the solved tickets. Every change is saved there, so it's still there after a refresh or a restart.
 
 ### What it does so far
 
@@ -30,6 +30,7 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Sorting** by any column. Click a column heading, and click again to reverse it.
 - **New ticket**: add a ticket for a customer who emailed or phoned, with its priority, assignee and the customer's message.
 - **SLA targets**: each priority has a target for the first reply and for solving the ticket: Urgent 1 hour and 4 hours, High 4 hours and 1 day, Normal 8 hours and 3 days, Low 1 day and 1 week. The clocks run in calendar hours from when the ticket was created and don't pause. The list shows the time left on each target, marks a ticket in amber once less than a quarter of a target is left, and flags it in red once it's past one. The **Breached** filter shows only tickets past a target.
+- **Customer satisfaction**: every solved ticket has a private link to a satisfaction page, where the customer rates the answer from 1 to 5 and can leave a comment. The page is meant for customers, so it has no menu. No email is sent yet. The ticket list has a Rating column with each rating, and the comment shows when you point at it. A ticket that's opened again keeps its rating, and the customer can rate it again once it's solved.
 
 ### Other commands
 

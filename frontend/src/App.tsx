@@ -11,10 +11,11 @@ export function appRoutes(): RouteObject[] {
       element: <Layout />,
       children: [
         { index: true, element: <Navigate to="/tickets" replace /> },
-        ...featureRoutes.map(({ path, element }) => ({ path, element })),
+        ...featureRoutes.filter((r) => !r.standalone).map(({ path, element }) => ({ path, element })),
         { path: "*", element: <NotFound /> },
       ],
     },
+    ...featureRoutes.filter((r) => r.standalone).map(({ path, element }) => ({ path: `/${path}`, element })),
   ];
 }
 
