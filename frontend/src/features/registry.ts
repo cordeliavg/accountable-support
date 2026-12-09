@@ -10,6 +10,8 @@ export interface FeatureRoute {
   element: ReactNode;
   /** Shown in the sidebar when set, lowest order first. */
   nav?: { label: string; order: number; icon: ReactNode };
+  /** Shown on its own, without the team's sidebar, such as a page a customer opens from a link. */
+  standalone?: boolean;
 }
 
 type RouteModule = { default: FeatureRoute | FeatureRoute[] };
