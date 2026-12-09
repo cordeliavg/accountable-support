@@ -1,0 +1,23 @@
+{
+  "name": "accountable-support",
+  "private": true,
+  "description": "Accountable Support: the ticket system for the Accountable support team",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "cd backend && uv run python -m app.seed_cli",
+    "test": "npm run check:quick && npm run test:e2e",
+    "check:quick": "npm run typecheck && npm run test:unit",
+    "typecheck": "npm run typecheck -w frontend && uv run mypy",
+    "test:unit": "npm run test -w frontend && uv run pytest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

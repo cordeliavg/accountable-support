@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  check:
+    name: Type checks and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install packages
+        run: |
+          npm ci
+          uv sync --locked
+
+      - name: Type checks and unit tests
+        run: npm run check:quick
