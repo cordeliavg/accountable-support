@@ -183,6 +183,7 @@ textarea {
   padding: 32px 40px 48px;
   max-width: 1480px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 

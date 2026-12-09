@@ -29,6 +29,7 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Filters** by status, priority, organization and assignee (including unassigned). The search, filters and sort are kept in the address, so a refresh keeps them.
 - **Sorting** by any column. Click a column heading, and click again to reverse it.
 - **New ticket**: add a ticket for a customer who emailed or phoned, with its priority, assignee and the customer's message.
+- **SLA targets**: each priority has a target for the first reply and for solving the ticket: Urgent 1 hour and 4 hours, High 4 hours and 1 day, Normal 8 hours and 3 days, Low 1 day and 1 week. The clocks run in calendar hours from when the ticket was created and don't pause. The list shows the time left on each target, marks a ticket in amber once less than a quarter of a target is left, and flags it in red once it's past one. The **Breached** filter shows only tickets past a target.
 
 ### Other commands
 

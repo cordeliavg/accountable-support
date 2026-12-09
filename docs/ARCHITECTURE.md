@@ -27,6 +27,10 @@ A ticket's number is its id, starting at 1001. Its timeline is in `ticket_events
 
 `routers/tickets.py` has `ticket_summary_query()` and `to_summary()`, which other routes can reuse to return a ticket with its customer, organization and assignee.
 
+### SLA targets
+
+`sla.py` has the first reply and solve targets by priority (`TARGET_HOURS`) and `ticket_sla()`, which works out both clocks for a ticket from its priority, `created_at`, `first_answered_at` and `solved_at`. Every ticket the API returns carries an `sla` with each clock's `due_at`, `close_at`, `done_at` and `state` (`running`, `close`, `breached` or `met`), plus `breached` and `close` for the ticket as a whole. A clock is close once less than a quarter of its target is left. `GET /api/sla/targets` lists the targets. The frontend's `features/sla/` has `SlaBadge`, `SlaCell` (the list) and `SlaPanel` (for the ticket page), and `lib/sla.ts` keeps the time left current while a page stays open.
+
 ## Frontend (`frontend/src`)
 
 - `features/<name>/route.tsx` default-exports a `FeatureRoute` (or a list of them) with a `path`, an `element`, and optionally a `nav` entry for the sidebar with an `order`. They're picked up automatically; the ticket list uses order 10.

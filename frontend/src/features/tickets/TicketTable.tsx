@@ -2,6 +2,8 @@ import type { SortKey, SortOrder, TicketSummary } from "../../api/types";
 import { PriorityBadge, StatusBadge } from "../../components/Badge";
 import { Icon } from "../../components/Icon";
 import { formatDateTime, initials, timeAgo } from "../../lib/format";
+import { SlaCell } from "../sla/SlaBadge";
+import { useNow } from "../sla/useNow";
 
 interface Props {
   tickets: TicketSummary[];
@@ -45,14 +47,20 @@ function When({ iso }: { iso: string }) {
 }
 
 export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) {
+  const now = useNow();
   return (
     <div className="table-wrap">
       <table className="tickets">
         <thead>
           <tr>
-            {COLUMNS.map((column) => (
-              <SortHeader key={column.key} column={column} sort={sort} order={order} onSort={onSort} />
-            ))}
+            {COLUMNS.map((column) => [
+              <SortHeader key={column.key} column={column} sort={sort} order={order} onSort={onSort} />,
+              column.key === "status" && (
+                <th key="sla" scope="col" className="col-sla">
+                  SLA
+                </th>
+              ),
+            ])}
           </tr>
         </thead>
         <tbody>
@@ -67,6 +75,9 @@ export function TicketTable({ tickets, sort, order, onSort, highlight }: Props) 
               </td>
               <td>
                 <StatusBadge status={t.status} />
+              </td>
+              <td className="col-sla">
+                <SlaCell sla={t.sla} now={now} />
               </td>
               <td>
                 {t.assignee ? (
