@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { ratingsByTicket, useRatings } from "../../api/satisfaction";
 import { useTickets } from "../../api/tickets";
 import type { SortKey, TicketQuery, TicketSummary } from "../../api/types";
 import { Icon } from "../../components/Icon";
@@ -13,6 +14,7 @@ export function TicketListPage() {
   const [params, setParams] = useSearchParams();
   const query = readQuery(params);
   const tickets = useTickets(query);
+  const ratings = useRatings();
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<TicketSummary | null>(null);
 
@@ -80,6 +82,7 @@ export function TicketListPage() {
             order={query.order}
             onSort={sortBy}
             highlight={added?.number}
+            ratings={ratingsByTicket(ratings.data)}
           />
         )}
       </section>
