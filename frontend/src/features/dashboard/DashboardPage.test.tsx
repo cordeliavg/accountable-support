@@ -55,7 +55,6 @@ function dashboard(extra: Partial<Dashboard> = {}): Dashboard {
       ratings: 0,
       satisfaction: null,
     },
-    satisfaction_available: false,
     ...extra,
   };
 }
@@ -99,12 +98,11 @@ describe("dashboard", () => {
 
     expect(screen.getByRole("region", { name: "SLA breaches by week" })).toBeInTheDocument();
     const satisfaction = screen.getByRole("region", { name: "Satisfaction over time" });
-    expect(within(satisfaction).getByText("No ratings yet")).toBeInTheDocument();
+    expect(within(satisfaction).getByText("No ratings in this period")).toBeInTheDocument();
   });
 
   it("shows satisfaction once there are ratings", async () => {
     const data = dashboard({
-      satisfaction_available: true,
       weeks: [week("2026-12-07", { ratings: 3, satisfaction: 4.33 })],
       totals: { ...dashboard().totals, ratings: 3, satisfaction: 4.33 },
     });
@@ -114,7 +112,7 @@ describe("dashboard", () => {
     expect(await screen.findByText("4.3 / 5")).toBeInTheDocument();
     expect(screen.getByText("3 ratings")).toBeInTheDocument();
     const satisfaction = screen.getByRole("region", { name: "Satisfaction over time" });
-    expect(within(satisfaction).queryByText("No ratings yet")).not.toBeInTheDocument();
+    expect(within(satisfaction).queryByText("No ratings in this period")).not.toBeInTheDocument();
     expect(within(satisfaction).getByText("4.3")).toBeInTheDocument();
   });
 

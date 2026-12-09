@@ -20,7 +20,7 @@ npm run dev
 
 The first run installs the packages it needs, which takes a minute. Then open http://localhost:5180. The backend's API runs on http://localhost:8780.
 
-The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations and about 150 tickets from the past three months. Every change is saved there, so it's still there after a refresh or a restart.
+The first start creates the database at `backend/data/support.db` and fills it with sample data: the team of four, the 24 customer organizations, about 150 tickets from the past three months, and satisfaction ratings on most of the solved tickets. Every change is saved there, so it's still there after a refresh or a restart.
 
 ### What it does so far
 
@@ -29,7 +29,8 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Filters** by status, priority, organization and assignee (including unassigned). The search, filters and sort are kept in the address, so a refresh keeps them.
 - **Sorting** by any column. Click a column heading, and click again to reverse it.
 - **New ticket**: add a ticket for a customer who emailed or phoned, with its priority, assignee and the customer's message.
-- **Dashboard**: how support is going at a glance, for the last 4, 13 or 26 weeks. Totals for tickets, open tickets and those past a target, the median times to first reply and to solve, and satisfaction. Charts of ticket volume by week, the median time to first reply and to solve by priority against its target, SLA breaches by week, and the satisfaction score over time. Each chart can show its numbers as a table. Satisfaction stays empty until customers can rate their solved tickets.
+- **Customer satisfaction**: every solved ticket has a private link to a satisfaction page, where the customer rates the answer from 1 to 5 and can leave a comment. The page is meant for customers, so it has no menu. No email is sent yet. The ticket list has a Rating column with each rating, and the comment shows when you point at it. A ticket that's opened again keeps its rating, and the customer can rate it again once it's solved.
+- **Dashboard**: how support is going at a glance, for the last 4, 13 or 26 weeks. Totals for tickets, open tickets and those past a target, the median times to first reply and to solve, and satisfaction. Charts of ticket volume by week, the median time to first reply and to solve by priority against its target, SLA breaches by week, and the satisfaction score over time. Each chart can show its numbers as a table.
 
 ### Other commands
 

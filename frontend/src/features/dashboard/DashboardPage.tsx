@@ -56,7 +56,7 @@ export function DashboardPage() {
             <VolumeChart weeks={dashboard.data.weeks} />
             <TimeToTargetChart priorities={dashboard.data.priorities} />
             <BreachesChart weeks={dashboard.data.weeks} />
-            <SatisfactionChart weeks={dashboard.data.weeks} available={dashboard.data.satisfaction_available} />
+            <SatisfactionChart weeks={dashboard.data.weeks} />
           </div>
         </>
       )}

@@ -2,12 +2,11 @@ from datetime import UTC, date, datetime, timedelta
 from statistics import median
 
 import pytest
-from sqlalchemy import Column, Integer, MetaData, Table, insert, select, update
-
-from app.db import UTCDateTime
 from app.models.core import tickets
+from app.models.satisfaction import satisfaction_surveys
 from app.routers import dashboard
-from app.routers.dashboard import build_dashboard, find_ratings_table, week_start
+from app.routers.dashboard import week_start
+from sqlalchemy import select, update
 
 from .conftest import NOW
 
@@ -106,76 +105,45 @@ def test_an_answer_after_the_target_counts_as_a_breach(client, engine, at_now):
     assert (week["first_reply_breaches"], week["solve_breaches"]) == (before[0] - 1, before[1])
 
 
-def test_satisfaction_is_empty_until_ratings_exist(client, at_now):
+def test_satisfaction_matches_the_ratings(client, engine, at_now):
     data = client.get("/api/dashboard").json()
-    assert data["satisfaction_available"] is False
-    assert data["totals"]["satisfaction"] is None
-    assert all(w["satisfaction"] is None and w["ratings"] == 0 for w in data["weeks"])
+    start = datetime.combine(date.fromisoformat(data["weeks"][0]["week_start"]), datetime.min.time(), UTC)
+    with engine.connect() as conn:
+        rated = conn.execute(
+            select(satisfaction_surveys.c.rating, satisfaction_surveys.c.rated_at).where(
+                satisfaction_surveys.c.rating.is_not(None), satisfaction_surveys.c.rated_at >= start
+            )
+        ).all()
+
+    assert data["totals"]["ratings"] == len(rated) > 50
+    assert data["totals"]["satisfaction"] == pytest.approx(sum(r.rating for r in rated) / len(rated), abs=0.01)
+    for week in data["weeks"]:
+        begin = datetime.combine(date.fromisoformat(week["week_start"]), datetime.min.time(), UTC)
+        mine = [r.rating for r in rated if begin <= r.rated_at < begin + timedelta(weeks=1)]
+        assert week["ratings"] == len(mine)
+        if mine:
+            assert week["satisfaction"] == pytest.approx(sum(mine) / len(mine), abs=0.01)
+        else:
+            assert week["satisfaction"] is None
 
 
-def test_satisfaction_reads_a_ratings_table(engine):
-    md = MetaData()
-    ratings = Table(
-        "test_ratings",
-        md,
-        Column("id", Integer, primary_key=True),
-        Column("ticket_id", Integer),
-        Column("rating", Integer),
-        Column("created_at", UTCDateTime),
-    )
-    assert find_ratings_table([Table("other", MetaData(), Column("id", Integer))]) is None
-    assert find_ratings_table(md.tables.values()) is ratings
-
-    md.create_all(engine)
+def test_a_rating_counts_in_the_week_it_was_given(client, engine, at_now):
+    with engine.connect() as conn:
+        survey = conn.execute(
+            select(satisfaction_surveys.c.ticket_id).where(satisfaction_surveys.c.rating.is_(None))
+        ).scalar()
+    assert survey is not None
+    before = client.get("/api/dashboard").json()["weeks"][-1]["ratings"]
     with engine.begin() as conn:
         conn.execute(
-            insert(ratings),
-            [
-                {"ticket_id": 1001, "rating": 5, "created_at": NOW - timedelta(hours=1)},
-                {"ticket_id": 1002, "rating": 2, "created_at": NOW - timedelta(hours=2)},
-                {"ticket_id": 1003, "rating": 4, "created_at": NOW - timedelta(weeks=1)},
-            ],
+            update(satisfaction_surveys)
+            .where(satisfaction_surveys.c.ticket_id == survey)
+            .values(rating=5, rated_at=NOW - timedelta(minutes=5))
         )
-        data = build_dashboard(conn, NOW, 13, ratings)
-
-    assert data.satisfaction_available
-    assert data.weeks[-1].ratings == 2
-    assert data.weeks[-1].satisfaction == 3.5
-    assert data.weeks[-2].satisfaction == 4
-    assert data.totals.ratings == 3
-    assert data.totals.satisfaction == pytest.approx(11 / 3, abs=0.01)
+    assert client.get("/api/dashboard").json()["weeks"][-1]["ratings"] == before + 1
 
 
 def test_weeks_must_be_in_range(client):
     assert client.get("/api/dashboard", params={"weeks": 0}).status_code == 422
     assert client.get("/api/dashboard", params={"weeks": 53}).status_code == 422
 
-
-def test_satisfaction_uses_when_it_was_rated(engine):
-    md = MetaData()
-    surveys = Table(
-        "test_surveys",
-        md,
-        Column("id", Integer, primary_key=True),
-        Column("ticket_id", Integer),
-        Column("rating", Integer, nullable=True),
-        Column("created_at", UTCDateTime),
-        Column("rated_at", UTCDateTime, nullable=True),
-    )
-    md.create_all(engine)
-    with engine.begin() as conn:
-        conn.execute(
-            insert(surveys),
-            [
-                # Link made two weeks ago, rated this week.
-                {"ticket_id": 1001, "rating": 5, "created_at": NOW - timedelta(weeks=2), "rated_at": NOW},
-                # Not rated yet.
-                {"ticket_id": 1002, "rating": None, "created_at": NOW - timedelta(hours=1), "rated_at": None},
-            ],
-        )
-        data = build_dashboard(conn, NOW, 13, find_ratings_table(md.tables.values()))
-
-    assert data.weeks[-1].ratings == 1
-    assert data.weeks[-1].satisfaction == 5
-    assert data.weeks[-3].ratings == 0
-    assert data.totals.ratings == 1

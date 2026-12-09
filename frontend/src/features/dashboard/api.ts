@@ -42,7 +42,6 @@ export interface Dashboard {
   weeks: WeekStats[];
   priorities: PriorityStats[];
   totals: DashboardTotals;
-  satisfaction_available: boolean;
 }
 
 export const dashboardKeys = {

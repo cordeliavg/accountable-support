@@ -338,7 +338,7 @@ export function BreachesChart({ weeks }: { weeks: WeekStats[] }) {
   );
 }
 
-export function SatisfactionChart({ weeks, available }: { weeks: WeekStats[]; available: boolean }) {
+export function SatisfactionChart({ weeks }: { weeks: WeekStats[] }) {
   const data = weekRows(weeks);
   const rated = data.some((w) => w.satisfaction !== null);
   return (
@@ -402,12 +402,8 @@ export function SatisfactionChart({ weeks, available }: { weeks: WeekStats[]; av
         </ResponsiveContainer>
       ) : (
         <div className="chart-empty">
-          <p>No ratings yet</p>
-          <p className="muted">
-            {available
-              ? "Ratings will show here once customers rate their solved tickets."
-              : "Ratings will show here once customers can rate their solved tickets."}
-          </p>
+          <p>No ratings in this period</p>
+          <p className="muted">Ratings show here once customers rate their solved tickets.</p>
         </div>
       )}
     </ChartPanel>

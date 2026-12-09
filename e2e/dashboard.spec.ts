@@ -9,10 +9,16 @@ test("shows the dashboard with charts from the sample data", async ({ page }) =>
   const tiles = page.getByRole("region", { name: "At a glance" });
   await expect(tiles.getByText(/^1[2-5]\d$/)).toBeVisible();
 
-  for (const title of ["Ticket volume by week", "Median time to first reply and to solve", "SLA breaches by week"]) {
+  for (const title of [
+    "Ticket volume by week",
+    "Median time to first reply and to solve",
+    "SLA breaches by week",
+    "Satisfaction over time",
+  ]) {
     await expect(page.getByRole("region", { name: title }).locator(".recharts-surface")).toBeVisible();
   }
-  await expect(page.locator(".recharts-line")).toHaveCount(2);
+  await expect(page.locator(".recharts-line")).toHaveCount(3);
+  await expect(tiles.getByText(/^[1-5]\.\d \/ 5$/)).toBeVisible();
   await expect(page.locator(".recharts-bar-rectangle").first()).toBeVisible();
 
   await page.getByRole("button", { name: "4 weeks" }).click();

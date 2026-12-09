@@ -4,7 +4,6 @@ Everything is worked out from the tickets table, so the charts always match the 
 Weeks start on Monday, in UTC.
 """
 
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from statistics import median
@@ -12,11 +11,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
-from sqlalchemy import Connection, Table, select
+from sqlalchemy import Connection, select
 
-from app.db import metadata, utcnow
+from app.db import utcnow
 from app.deps import get_conn
 from app.models.core import PRIORITIES, tickets
+from app.models.satisfaction import satisfaction_surveys
 
 router = APIRouter(tags=["dashboard"])
 
@@ -69,8 +69,6 @@ class Dashboard(BaseModel):
     weeks: list[WeekStats]
     priorities: list[PriorityStats]
     totals: Totals
-    # False until the customer satisfaction feature adds its ratings table.
-    satisfaction_available: bool
 
 
 @dataclass
@@ -93,32 +91,11 @@ def hours_between(start: datetime, end: datetime) -> float:
     return (end - start).total_seconds() / 3600
 
 
-def find_ratings_table(tables: Iterable[Table]) -> Table | None:
-    """The table that holds customer ratings, once the satisfaction feature has added one.
-
-    It's the table with a ticket_id, an integer rating and when it was given (rated_at, submitted_at or
-    created_at). Looking for it by shape keeps the dashboard working before and after that feature merges.
-    """
-    for table in tables:
-        cols = table.c
-        if "ticket_id" in cols and "rating" in cols and ratings_time_column(table) is not None:
-            return table
-    return None
-
-
-def ratings_time_column(table: Table):
-    # When it was rated comes first: a created_at may be when the survey link was made.
-    for name in ("rated_at", "submitted_at", "created_at"):
-        if name in table.c:
-            return table.c[name]
-    return None
-
-
 def rounded(value: float | None) -> float | None:
     return None if value is None else round(value, 2)
 
 
-def build_dashboard(conn: Connection, now: datetime, weeks: int, ratings_table: Table | None) -> Dashboard:
+def build_dashboard(conn: Connection, now: datetime, weeks: int) -> Dashboard:
     first_week = week_start(now) - timedelta(weeks=weeks - 1)
     start = datetime(first_week.year, first_week.month, first_week.day, tzinfo=UTC)
     week_list = [first_week + timedelta(weeks=i) for i in range(weeks)]
@@ -159,14 +136,13 @@ def build_dashboard(conn: Connection, now: datetime, weeks: int, ratings_table: 
         if row.solved_at is not None:
             solve_hours[row.priority].append(hours_between(row.created_at, row.solved_at))
 
-    if ratings_table is not None:
-        rated_at = ratings_time_column(ratings_table)
-        assert rated_at is not None
-        for rating, at in conn.execute(
-            select(ratings_table.c.rating, rated_at).where(rated_at >= start, ratings_table.c.rating.is_not(None))
-        ):
-            if week_start(at) in by_week:
-                by_week[week_start(at)].scores.append(rating)
+    # A rating counts in the week the customer gave it. Surveys not rated yet are left out.
+    rated = satisfaction_surveys.c.rated_at
+    for rating, at in conn.execute(
+        select(satisfaction_surveys.c.rating, rated).where(rated >= start, satisfaction_surveys.c.rating.is_not(None))
+    ):
+        if week_start(at) in by_week:
+            by_week[week_start(at)].scores.append(rating)
 
     def med(values: list[float]) -> float | None:
         return rounded(median(values)) if values else None
@@ -217,7 +193,6 @@ def build_dashboard(conn: Connection, now: datetime, weeks: int, ratings_table: 
         weeks=week_stats,
         priorities=priority_stats,
         totals=totals,
-        satisfaction_available=ratings_table is not None,
     )
 
 
@@ -226,5 +201,4 @@ def get_dashboard(
     conn: Conn,
     weeks: Annotated[int, Query(ge=1, le=52, description="How many weeks to show, ending with this week")] = 13,
 ) -> Dashboard:
-    return build_dashboard(conn, utcnow(), weeks, find_ratings_table(metadata.tables.values()))
-
+    return build_dashboard(conn, utcnow(), weeks)
