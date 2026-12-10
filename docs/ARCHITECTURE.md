@@ -31,7 +31,7 @@ A ticket's number is its id, starting at 1001. Its timeline is in `ticket_events
 
 ### SLA targets
 
-`sla.py` has the first reply and solve targets by priority (`TARGET_HOURS`) and `ticket_sla()`, which works out both clocks for a ticket from its priority, `created_at`, `first_answered_at` and `solved_at`. Every ticket the API returns carries an `sla` with each clock's `due_at`, `close_at`, `done_at` and `state` (`running`, `close`, `breached` or `met`), plus `breached` and `close` for the ticket as a whole. A clock is close once less than a quarter of its target is left. `GET /api/sla/targets` lists the targets. The frontend's `features/sla/` has `SlaBadge`, `SlaCell` (the list) and `SlaPanel` and `SlaFlag`, which `ticket-sections.tsx` adds to the ticket page's sidebar and header, and `lib/sla.ts` keeps the time left current while a page stays open.
+`sla.py` has the first reply and solve targets by priority (`TARGET_HOURS`) and `ticket_sla()`, which works out both clocks for a ticket from its priority, `created_at`, `first_answered_at` and `solved_at`. Every ticket the API returns carries an `sla` with each clock's `due_at`, `close_at`, `done_at` and `state` (`running`, `close`, `breached` or `met`), plus `breached` and `close` for the ticket as a whole. A clock is close once less than a quarter of its target is left. `GET /api/sla/targets` lists the targets. The dashboard and the sample data use the same `TARGET_HOURS` and `ticket_sla()`, so the targets live in one place. The frontend's `features/sla/` has `SlaBadge`, `SlaCell` (the list) and `SlaPanel` and `SlaFlag`, which `ticket-sections.tsx` adds to the ticket page's sidebar and header, and `lib/sla.ts` keeps the time left current while a page stays open.
 
 ## Frontend (`frontend/src`)
 

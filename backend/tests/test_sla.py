@@ -116,3 +116,24 @@ def test_a_new_ticket_starts_its_clocks(client):
     assert created["sla"]["first_reply"]["state"] == "running"
     assert created["sla"]["first_reply"]["target_hours"] == 1
     assert not created["sla"]["breached"]
+
+
+def test_dashboard_uses_the_same_targets_and_clocks(client, frozen, monkeypatch):
+    from app.routers import dashboard
+
+    monkeypatch.setattr(dashboard, "utcnow", lambda: NOW)
+    data = client.get("/api/dashboard").json()
+    targets = {t["priority"]: t for t in client.get("/api/sla/targets").json()}
+    for p in data["priorities"]:
+        assert p["first_reply_target_hours"] == targets[p["priority"]]["first_reply_hours"]
+        assert p["solve_target_hours"] == targets[p["priority"]]["solve_hours"]
+
+    # Open tickets past a target they still have to meet, as the ticket list counts them.
+    unsolved = client.get("/api/tickets", params=[("status", s) for s in ("New", "Open", "Waiting on customer")]).json()
+    pending_breached = [
+        r
+        for r in unsolved
+        if r["sla"]["solve"]["state"] == "breached"
+        or (r["sla"]["first_reply"]["done_at"] is None and r["sla"]["first_reply"]["state"] == "breached")
+    ]
+    assert data["totals"]["open_past_target"] == len(pending_breached)
