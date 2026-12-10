@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import type { Status } from "../../api/types";
 import { SCORE_LABELS, useTicketSatisfaction } from "../../api/satisfaction";
 import { formatDateTime, timeAgo } from "../../lib/format";
 import { Stars } from "./Stars";
@@ -7,9 +8,10 @@ import { Stars } from "./Stars";
 /**
  * The customer's rating and the link to their satisfaction page, for the ticket page.
  * No email is sent in this version, so the team can open the link to try it.
+ * Shows nothing until the ticket is solved or rated.
  */
-export function SatisfactionPanel({ ticketNumber }: { ticketNumber: number }) {
-  const satisfaction = useTicketSatisfaction(ticketNumber);
+export function SatisfactionPanel({ ticketNumber, status }: { ticketNumber: number; status?: Status }) {
+  const satisfaction = useTicketSatisfaction(ticketNumber, status);
   const [copied, setCopied] = useState(false);
   const data = satisfaction.data;
 
@@ -23,12 +25,15 @@ export function SatisfactionPanel({ ticketNumber }: { ticketNumber: number }) {
     }
   }
 
+  if (satisfaction.isPending) return null;
+  if (data && !data.link && !data.score) return null;
+
   return (
-    <section className="panel satisfaction-panel" aria-labelledby="satisfaction-heading">
-      <h2 id="satisfaction-heading">Customer satisfaction</h2>
-      {satisfaction.isPending ? (
-        <p className="muted">Loading…</p>
-      ) : satisfaction.isError || !data ? (
+    <section className="panel side-card satisfaction-panel" aria-labelledby="satisfaction-heading">
+      <h2 id="satisfaction-heading" className="side-title">
+        Customer satisfaction
+      </h2>
+      {satisfaction.isError || !data ? (
         <p className="muted">The rating couldn't be loaded.</p>
       ) : (
         <>
@@ -45,14 +50,12 @@ export function SatisfactionPanel({ ticketNumber }: { ticketNumber: number }) {
                 </p>
               )}
             </div>
-          ) : data.link ? (
-            <p className="muted">The customer hasn't rated this answer yet.</p>
           ) : (
-            <p className="muted">The customer can rate the answer once the ticket is solved.</p>
+            <p className="muted">The customer hasn't rated this answer yet.</p>
           )}
           {data.link && (
             <div className="satisfaction-link">
-              <span className="muted small">Satisfaction page for the customer</span>
+              <span className="muted small">The customer's satisfaction page. No email is sent yet, so open it to try it.</span>
               <div className="satisfaction-link-actions">
                 <a href={data.link} target="_blank" rel="noreferrer" className="button secondary">
                   Open the page

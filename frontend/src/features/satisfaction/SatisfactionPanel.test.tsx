@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { TicketSatisfaction } from "../../api/satisfaction";
@@ -29,9 +29,16 @@ describe("satisfaction panel", () => {
     expect(screen.getByRole("link", { name: "Open the page" })).toBeInTheDocument();
   });
 
-  it("has no link before the ticket is solved", async () => {
-    setup(base);
-    expect(await screen.findByText("The customer can rate the answer once the ticket is solved.")).toBeInTheDocument();
+  it("shows nothing before the ticket is solved", async () => {
+    const calls = mockApi({ "GET /api/tickets/1042/satisfaction": () => base });
+    const { container } = renderAt("/tickets/1042", <SatisfactionPanel ticketNumber={1042} />);
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+
+  it("keeps the rating of a ticket that was opened again, without the link", async () => {
+    setup({ ...base, score: 3, comment: "OK in the end." });
+    expect(await screen.findByText("OK in the end.")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

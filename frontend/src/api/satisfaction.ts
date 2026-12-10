@@ -51,7 +51,7 @@ export interface RatingInput {
 
 export const satisfactionKeys = {
   ratings: ["satisfaction", "ratings"] as const,
-  ticket: (number: number) => ["satisfaction", "ticket", number] as const,
+  ticket: (number: number, status?: string) => ["satisfaction", "ticket", number, status] as const,
   survey: (token: string) => ["satisfaction", "survey", token] as const,
 };
 
@@ -69,9 +69,10 @@ export function ratingsByTicket(ratings: Rating[] | undefined): Map<number, Rati
   return new Map((ratings ?? []).map((r) => [r.ticket_number, r]));
 }
 
-export function useTicketSatisfaction(number: number) {
+/** Pass the ticket's status, so the link appears as soon as the ticket is solved. */
+export function useTicketSatisfaction(number: number, status?: string) {
   return useQuery({
-    queryKey: satisfactionKeys.ticket(number),
+    queryKey: satisfactionKeys.ticket(number, status),
     queryFn: () => api<TicketSatisfaction>(`/tickets/${number}/satisfaction`),
   });
 }

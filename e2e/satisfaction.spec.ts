@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("a customer rates a solved ticket, and the rating shows in the ticket list", async ({ page, request }) => {
+test("a customer rates a solved ticket, and the rating shows on the ticket and in the list", async ({ page, request }) => {
   const rated = new Set<number>(
     ((await (await request.get("/api/satisfaction/ratings")).json()) as { ticket_number: number }[]).map(
       (r) => r.ticket_number,
@@ -23,6 +23,12 @@ test("a customer rates a solved ticket, and the rating shows in the ticket list"
 
   await page.reload();
   await expect(page.getByText("You rated our answer 4 out of 5, happy.")).toBeVisible();
+
+  await page.goto(`/tickets/${ticket.number}`);
+  const card = page.getByRole("region", { name: "Customer satisfaction" });
+  await expect(card.getByText("Sorted the same morning.")).toBeVisible();
+  await expect(card.getByRole("img", { name: "Rated 4 out of 5, happy" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Open the page" })).toHaveAttribute("href", link);
 
   await page.goto(`/tickets?q=%23${ticket.number}`);
   const row = page.locator("tbody tr", { hasText: ticket.subject }).first();
