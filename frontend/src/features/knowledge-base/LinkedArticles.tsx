@@ -7,7 +7,7 @@ import { SearchField } from "./SearchField";
 
 /**
  * The knowledge base panel for a ticket: the articles linked to it, and a search to link another.
- * Ticket detail mounts it with <LinkedArticles ticketNumber={number} />.
+ * Shown in the ticket page's sidebar through ticket-sections.tsx.
  */
 export function LinkedArticles({ ticketNumber }: { ticketNumber: number }) {
   const linked = useTicketArticles(ticketNumber);
@@ -22,9 +22,11 @@ export function LinkedArticles({ ticketNumber }: { ticketNumber: number }) {
   const error = link.error ?? unlink.error;
 
   return (
-    <section className="panel kb-panel" aria-labelledby={`kb-${ticketNumber}`}>
+    <section className="panel side-card kb-panel" aria-labelledby={`kb-${ticketNumber}`}>
       <header className="kb-panel-header">
-        <h2 id={`kb-${ticketNumber}`}>Help articles</h2>
+        <h2 id={`kb-${ticketNumber}`} className="side-title">
+          Help articles
+        </h2>
         {!searching && (
           <button type="button" className="link-button" onClick={() => setSearching(true)}>
             Link an article
