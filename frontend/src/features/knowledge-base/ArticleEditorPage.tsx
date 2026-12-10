@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { Icon } from "../../components/Icon";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { useArticle, useArticleCategories, useSaveArticle, type Article } from "../../api/articles";
@@ -61,7 +62,8 @@ function ArticleForm({ article }: { article?: Article }) {
   return (
     <div className="page">
       <Link to={backTo} className="back-link">
-        ← {article ? "Back to the article" : "Knowledge base"}
+        <Icon name="back" size={18} />
+        {article ? "Back to the article" : "Knowledge base"}
       </Link>
       <form className="panel article-form" onSubmit={submit} noValidate aria-labelledby={id("heading")}>
         <h1 id={id("heading")}>{article ? "Edit article" : "New article"}</h1>
