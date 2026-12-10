@@ -8,17 +8,6 @@ a.button {
   text-decoration: none;
 }
 
-.back-link {
-  justify-self: start;
-  color: var(--cerulean);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  text-decoration: underline;
-}
-
 .category {
   display: inline-block;
   padding: 3px 10px;
@@ -173,20 +162,10 @@ a.button {
 
 /* The panel on a ticket */
 
-.kb-panel {
-  padding: 18px 20px;
-  display: grid;
-  gap: 10px;
-}
-
 .kb-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.kb-panel-header h2 {
-  font-size: 1rem;
 }
 
 .kb-linked,
@@ -252,7 +231,7 @@ a.button {
   font-weight: 600;
 }
 
-.small-button {
+.button.small-button {
   padding: 6px 14px;
   background: var(--panel);
 }

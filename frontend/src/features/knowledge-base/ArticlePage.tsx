@@ -1,3 +1,4 @@
+import { Icon } from "../../components/Icon";
 import { Link, useParams } from "react-router";
 
 import { useArticle } from "../../api/articles";
@@ -90,7 +91,8 @@ export function ArticlePage() {
 function BackLink() {
   return (
     <Link to="/articles" className="back-link">
-      ← Knowledge base
+      <Icon name="back" size={18} />
+        Knowledge base
     </Link>
   );
 }
