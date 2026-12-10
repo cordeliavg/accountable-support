@@ -35,6 +35,7 @@ The first start creates the database at `backend/data/support.db` and fills it w
 - **Customer satisfaction**: every solved ticket has a private link to a satisfaction page, where the customer rates the answer from 1 to 5 and can leave a comment. The page is meant for customers, so it has no menu. No email is sent yet. The ticket list has a Rating column with each rating, and the comment shows when you point at it. A ticket that's opened again keeps its rating, and the customer can rate it again once it's solved.
 - **Knowledge base**, in the sidebar: help articles with a title, a category and the text. Search titles and text, filter by category, and open an article to see the tickets linked to it. **New article** writes one and **Edit** changes it. Leave a blank line between paragraphs, and start lines with 1., 2., 3. for steps or with - for a list.
   If your database was made before the knowledge base was added, the knowledge base starts empty. Run `npm run seed` to get the sample articles.
+- **Dashboard**: how support is going at a glance, for the last 4, 13 or 26 weeks. Totals for tickets, open tickets and those past a target, the median times to first reply and to solve, and satisfaction. Charts of ticket volume by week, the median time to first reply and to solve by priority against its target, SLA breaches by week, and the satisfaction score over time. Each chart can show its numbers as a table.
 
 ### Other commands
 
