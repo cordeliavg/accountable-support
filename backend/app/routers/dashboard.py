@@ -17,18 +17,12 @@ from app.db import utcnow
 from app.deps import get_conn
 from app.models.core import PRIORITIES, tickets
 from app.models.satisfaction import satisfaction_surveys
+from app.sla import TARGET_HOURS, ticket_sla
 
 router = APIRouter(tags=["dashboard"])
 
 Conn = Annotated[Connection, Depends(get_conn)]
 
-# First reply and solve targets in calendar hours, from docs/intent.md (feature 3, SLA targets).
-SLA_TARGET_HOURS: dict[str, tuple[float, float]] = {
-    "Urgent": (1, 4),
-    "High": (4, 24),
-    "Normal": (8, 72),
-    "Low": (24, 168),
-}
 
 
 class WeekStats(BaseModel):
@@ -112,13 +106,15 @@ def build_dashboard(conn: Connection, now: datetime, weeks: int) -> Dashboard:
     open_now = open_past_target = 0
 
     for row in rows:
-        reply_target, solve_target = SLA_TARGET_HOURS[row.priority]
-        reply_late = hours_between(row.created_at, row.first_answered_at or now) > reply_target
-        solve_late = hours_between(row.created_at, row.solved_at or now) > solve_target
+        # The same SLA clocks as the ticket list and the ticket page, from app/sla.py.
+        sla = ticket_sla(row.priority, row.created_at, row.first_answered_at, row.solved_at, now)
+        reply_late = sla.first_reply.state == "breached"
+        solve_late = sla.solve.state == "breached"
 
         if row.status != "Solved":
             open_now += 1
-            if (row.first_answered_at is None and reply_late) or solve_late:
+            # Past a target it still has to meet: no reply yet and late for one, or late to solve.
+            if (sla.first_reply.done_at is None and reply_late) or solve_late:
                 open_past_target += 1
 
         if row.solved_at is not None and row.solved_at >= start:
@@ -165,8 +161,8 @@ def build_dashboard(conn: Connection, now: datetime, weeks: int) -> Dashboard:
     priority_stats = [
         PriorityStats(
             priority=p,
-            first_reply_target_hours=SLA_TARGET_HOURS[p][0],
-            solve_target_hours=SLA_TARGET_HOURS[p][1],
+            first_reply_target_hours=TARGET_HOURS[p][0],
+            solve_target_hours=TARGET_HOURS[p][1],
             answered=len(reply_hours[p]),
             solved=len(solve_hours[p]),
             median_first_reply_hours=med(reply_hours[p]),

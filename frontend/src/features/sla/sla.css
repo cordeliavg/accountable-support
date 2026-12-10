@@ -1,0 +1,87 @@
+/* SLA targets: time left on the first reply and solve targets. */
+
+.sla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sla-running {
+  background: var(--page);
+  color: var(--ink-muted);
+}
+
+.sla-close {
+  background: var(--marigold-soft);
+  color: var(--marigold-dark);
+  font-weight: 700;
+}
+
+.sla-breached {
+  background: var(--raspberry);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sla-met {
+  background: var(--sea-green-soft);
+  color: var(--sea-green-dark);
+}
+
+.sla-flag {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.sla-cell {
+  display: grid;
+  gap: 4px;
+}
+
+.sla-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sla-name {
+  width: 2.6rem;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sla-panel {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.sla-panel-row {
+  display: grid;
+  gap: 4px;
+}
+
+.sla-panel dt {
+  font-weight: 600;
+}
+
+.sla-panel dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.sla-due {
+  font-size: 0.85rem;
+}

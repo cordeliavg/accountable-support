@@ -17,6 +17,7 @@ export function fetchTickets(query: TicketQuery): Promise<TicketSummary[]> {
       priority: query.priority,
       organization_id: query.organizationId,
       assignee: query.assignee,
+      breached: query.breached ? "true" : undefined,
       sort: query.sort,
       order: query.order,
     })}`,
