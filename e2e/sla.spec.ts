@@ -22,3 +22,14 @@ test("shows the time left on each SLA target and filters to breached tickets", a
   await expect(page.getByRole("button", { name: "Breached" })).toHaveAttribute("aria-pressed", "true");
   await expect(rows).toHaveCount(breachedRows);
 });
+
+test("shows the SLA targets on a breached ticket's page", async ({ page }) => {
+  await page.goto("/tickets?breached=1&status=New&status=Open");
+  await page.locator("tbody tr").first().locator("td.col-subject").click();
+  await expect(page).toHaveURL(/\/tickets\/\d+/);
+  await expect(page.locator(".ticket-header").getByText("SLA breached")).toBeVisible();
+  const card = page.getByRole("region", { name: "SLA targets" });
+  await expect(card.getByText(/^First reply within/)).toBeVisible();
+  await expect(card.getByText(/^Solve within/)).toBeVisible();
+  await expect(card.locator('.sla[data-state="breached"]').first()).toBeVisible();
+});

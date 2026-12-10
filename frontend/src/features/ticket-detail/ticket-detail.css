@@ -1,0 +1,281 @@
+/* The ticket page. Brand colors and shared styles are in styles/global.css. */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+
+.ticket-header {
+  display: grid;
+  gap: 6px;
+}
+
+.ticket-number {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 4px;
+}
+
+.ticket-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.ticket-main,
+.ticket-side {
+  display: grid;
+  gap: 20px;
+}
+
+.ticket-side {
+  position: sticky;
+  top: 24px;
+}
+
+.side-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.side-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.side-card .field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.customer {
+  display: grid;
+  gap: 2px;
+}
+
+.customer-email {
+  color: var(--cerulean);
+  font-size: 0.9rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.customer-email:hover {
+  text-decoration: underline;
+}
+
+.moments {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.moments dt {
+  color: var(--ink-muted);
+}
+
+.moments dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Conversation */
+
+.conversation {
+  padding: 24px;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  position: relative;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 17px;
+  width: 2px;
+  background: var(--line);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.timeline-when {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.message-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--midnight);
+  box-shadow: 0 0 0 4px var(--panel);
+}
+
+.message-card {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.message-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.message-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-muted);
+}
+
+.message-header .timeline-when {
+  margin-left: auto;
+}
+
+.message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-customer-message .message-avatar {
+  background: var(--coral-soft);
+}
+
+.message-reply .message-avatar {
+  background: var(--sea-green);
+}
+
+.message-reply .message-card {
+  background: var(--sea-green-soft);
+}
+
+.message-note .message-avatar {
+  background: var(--marigold);
+}
+
+.message-note .message-card {
+  background: var(--marigold-soft);
+}
+
+.message-note .message-tag {
+  color: var(--marigold-dark);
+}
+
+.message-hint {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--marigold-dark);
+}
+
+.change {
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.change-dot {
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 2px solid var(--ink-faint);
+}
+
+.change .timeline-when {
+  margin-left: 6px;
+}
+
+/* Composer */
+
+.composer {
+  display: grid;
+  gap: 14px;
+  padding: 20px 24px 24px;
+}
+
+.composer form {
+  display: grid;
+  gap: 14px;
+}
+
+.composer-modes {
+  display: flex;
+  gap: 6px;
+}
+
+.composer-note .field textarea {
+  background: var(--marigold-soft);
+}
+
+.composer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.composer-footer .field {
+  min-width: 220px;
+}
+
+.composer-submit {
+  margin-left: auto;
+}
+
+.composer-footer .field ~ .composer-submit {
+  margin-top: 26px;
+}
+
+.field-hint {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}

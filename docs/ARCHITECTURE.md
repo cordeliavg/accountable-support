@@ -25,15 +25,18 @@ A ticket's number is its id, starting at 1001. Its timeline is in `ticket_events
 
 `tickets.first_answered_at` is the time of the first `reply`, `solved_at` is when the status became Solved, and `updated_at` is the time of the latest event. The sample data keeps these in step with the timeline.
 
+`routers/ticket_detail.py` has the timeline (`GET /api/tickets/{number}/timeline`), replies, notes and customer answers (`POST .../replies`, `.../notes`, `.../customer-messages`) and changes (`PATCH /api/tickets/{number}`). They keep `first_answered_at`, `solved_at` and `updated_at` in step with the timeline. A change is recorded as made by the ticket's assignee, or with no agent when nobody has it.
+
 `routers/tickets.py` has `ticket_summary_query()` and `to_summary()`, which other routes can reuse to return a ticket with its customer, organization and assignee.
 
 ### SLA targets
 
-`sla.py` has the first reply and solve targets by priority (`TARGET_HOURS`) and `ticket_sla()`, which works out both clocks for a ticket from its priority, `created_at`, `first_answered_at` and `solved_at`. Every ticket the API returns carries an `sla` with each clock's `due_at`, `close_at`, `done_at` and `state` (`running`, `close`, `breached` or `met`), plus `breached` and `close` for the ticket as a whole. A clock is close once less than a quarter of its target is left. `GET /api/sla/targets` lists the targets. The frontend's `features/sla/` has `SlaBadge`, `SlaCell` (the list) and `SlaPanel` (for the ticket page), and `lib/sla.ts` keeps the time left current while a page stays open.
+`sla.py` has the first reply and solve targets by priority (`TARGET_HOURS`) and `ticket_sla()`, which works out both clocks for a ticket from its priority, `created_at`, `first_answered_at` and `solved_at`. Every ticket the API returns carries an `sla` with each clock's `due_at`, `close_at`, `done_at` and `state` (`running`, `close`, `breached` or `met`), plus `breached` and `close` for the ticket as a whole. A clock is close once less than a quarter of its target is left. `GET /api/sla/targets` lists the targets. The frontend's `features/sla/` has `SlaBadge`, `SlaCell` (the list) and `SlaPanel` and `SlaFlag`, which `ticket-sections.tsx` adds to the ticket page's sidebar and header, and `lib/sla.ts` keeps the time left current while a page stays open.
 
 ## Frontend (`frontend/src`)
 
 - `features/<name>/route.tsx` default-exports a `FeatureRoute` (or a list of them) with a `path`, an `element`, and optionally a `nav` entry for the sidebar with an `order`. They're picked up automatically; the ticket list uses order 10.
+- `features/ticket-detail/`: the ticket page at `/tickets/:number`. Other features add to it without editing it: a feature folder's `ticket-sections.tsx` default-exports a `TicketSection` (or a list) with a `placement` of `header` (small, next to the status and priority), `sidebar` (a card under the ticket's details) or `main` (a panel under the conversation), an `order` and a `Component` that gets the `ticket`. See `features/ticket-detail/sections.ts`.
 - `api/`: the fetch client, shared types and TanStack Query hooks. Invalidate `ticketKeys.all` after anything that changes a ticket.
 - `components/`: the layout, badges and icons.
 - `styles/global.css`: the brand colors and fonts as CSS variables, and the shared styles.

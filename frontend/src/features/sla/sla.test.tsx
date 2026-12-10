@@ -1,11 +1,13 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { TicketSummary } from "../../api/types";
 import { agents, contacts, organizations, sla, ticket } from "../../test/fixtures";
 import { mockApi, renderAt } from "../../test/render";
 import { TicketListPage } from "../tickets/TicketListPage";
-import { SlaPanel } from "./SlaPanel";
+import { TicketDetailPage } from "../ticket-detail/TicketDetailPage";
+import slaSections from "./ticket-sections";
 
 // The fixture ticket was created 8 Dec 09:00; "now" is 9 Dec 08:00, an hour before its 1 day solve target.
 const NOW = new Date("2026-12-09T08:00:00Z");
@@ -88,21 +90,39 @@ describe("SLA in the ticket list", () => {
   });
 });
 
-describe("SLA panel for the ticket page", () => {
-  it("shows each target, its due time and the time left", () => {
-    render(<SlaPanel sla={late.sla} />);
-    const panel = screen.getByRole("region", { name: "SLA targets" });
-    expect(within(panel).getByText("First reply")).toBeInTheDocument();
-    expect(within(panel).getByText(/within 1 hour/)).toBeInTheDocument();
-    expect(within(panel).getByText("2 hr over")).toHaveAttribute("data-state", "breached");
-    expect(within(panel).getByText(/within 4 hours/)).toBeInTheDocument();
-    expect(within(panel).getByText("1 hr left")).toHaveAttribute("data-state", "close");
-    expect(within(panel).getAllByText(/^Due /)).toHaveLength(2);
+function openTicket(current: TicketSummary) {
+  mockApi({
+    "GET /api/tickets/1001": () => current,
+    "GET /api/tickets/1001/timeline": () => [],
+    "GET /api/agents": () => agents,
+  });
+  renderAt("/tickets/1001", <TicketDetailPage sections={slaSections} />, "/tickets/:number");
+}
+
+describe("SLA on the ticket page", () => {
+  it("shows each target in the sidebar, with its due time and the time left", async () => {
+    openTicket({ ...late, number: 1001 });
+    const card = await screen.findByRole("region", { name: "SLA targets" });
+    expect(within(card).getByText("First reply")).toBeInTheDocument();
+    expect(within(card).getByText(/within 1 hour/)).toBeInTheDocument();
+    expect(within(card).getByText("2 hr over")).toHaveAttribute("data-state", "breached");
+    expect(within(card).getByText(/within 4 hours/)).toBeInTheDocument();
+    expect(within(card).getByText("1 hr left")).toHaveAttribute("data-state", "close");
+    expect(within(card).getAllByText(/^Due /)).toHaveLength(2);
   });
 
-  it("says when a target was met", () => {
-    render(<SlaPanel sla={onTrack.sla} />);
-    expect(screen.getByText("Met")).toBeInTheDocument();
-    expect(screen.getByText(/^Done /)).toBeInTheDocument();
+  it("flags a breached ticket in its header", async () => {
+    openTicket({ ...late, number: 1001 });
+    const header = (await screen.findByRole("heading", { level: 1, name: "Till won't open" })).closest("header")!;
+    expect(within(header).getByText("SLA breached")).toHaveAttribute("data-state", "breached");
+  });
+
+  it("marks a ticket close to a target, and says when a target was met", async () => {
+    openTicket(onTrack);
+    const card = await screen.findByRole("region", { name: "SLA targets" });
+    expect(within(card).getByText("Met")).toBeInTheDocument();
+    expect(within(card).getByText(/^Done /)).toBeInTheDocument();
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(within(header).getByText("Close to SLA target")).toBeInTheDocument();
   });
 });
