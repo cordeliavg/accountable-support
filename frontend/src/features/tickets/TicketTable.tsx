@@ -6,6 +6,8 @@ import { PriorityBadge, StatusBadge } from "../../components/Badge";
 import { Icon } from "../../components/Icon";
 import { RatingBadge } from "../satisfaction/Stars";
 import { formatDateTime, initials, timeAgo } from "../../lib/format";
+import { SlaCell } from "../sla/SlaBadge";
+import { useNow } from "../sla/useNow";
 
 interface Props {
   tickets: TicketSummary[];
@@ -57,6 +59,7 @@ function RatingCell({ ticket, rating }: { ticket: TicketSummary; rating?: Rating
 }
 
 export function TicketTable({ tickets, sort, order, onSort, highlight, ratings }: Props) {
+  const now = useNow();
   const navigate = useNavigate();
   // The ticket page uses this to go back to the list with the same search and filters.
   const from = useLocation().search;
@@ -67,9 +70,14 @@ export function TicketTable({ tickets, sort, order, onSort, highlight, ratings }
       <table className="tickets">
         <thead>
           <tr>
-            {COLUMNS.map((column) => (
-              <SortHeader key={column.key} column={column} sort={sort} order={order} onSort={onSort} />
-            ))}
+            {COLUMNS.map((column) => [
+              <SortHeader key={column.key} column={column} sort={sort} order={order} onSort={onSort} />,
+              column.key === "status" && (
+                <th key="sla" scope="col" className="col-sla">
+                  SLA
+                </th>
+              ),
+            ])}
             <th scope="col" className="col-rating">
               Rating
             </th>
@@ -98,6 +106,9 @@ export function TicketTable({ tickets, sort, order, onSort, highlight, ratings }
               </td>
               <td>
                 <StatusBadge status={t.status} />
+              </td>
+              <td className="col-sla">
+                <SlaCell sla={t.sla} now={now} />
               </td>
               <td>
                 {t.assignee ? (

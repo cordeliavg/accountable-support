@@ -1,4 +1,4 @@
-import type { Agent, Contact, Organization, TicketSummary } from "../api/types";
+import type { Agent, Contact, Organization, TicketSla, TicketSummary } from "../api/types";
 
 export const agents: Agent[] = [
   { id: 1, name: "Riley Brooks", email: "riley.brooks@accountable.example" },
@@ -42,6 +42,30 @@ export function ticket(overrides: Partial<TicketSummary> = {}): TicketSummary {
     contact: { id: 11, name: "Elena Petrova", email: "elena.petrova@lanternhotels.example" },
     organization: { id: 2, name: "Lantern Hotels" },
     assignee: { id: 1, name: "Riley Brooks" },
+    sla: sla(),
+    ...overrides,
+  };
+}
+
+/** A High ticket created 8 Dec 09:00, answered within its 4 hours, with its 1 day solve target still to meet. */
+export function sla(overrides: Partial<TicketSla> = {}): TicketSla {
+  return {
+    first_reply: {
+      target_hours: 4,
+      due_at: "2026-12-08T13:00:00Z",
+      close_at: "2026-12-08T12:00:00Z",
+      done_at: "2026-12-08T10:00:00Z",
+      state: "met",
+    },
+    solve: {
+      target_hours: 24,
+      due_at: "2026-12-09T09:00:00Z",
+      close_at: "2026-12-09T03:00:00Z",
+      done_at: null,
+      state: "breached",
+    },
+    breached: true,
+    close: false,
     ...overrides,
   };
 }

@@ -26,19 +26,12 @@ from app.seed.core_content import (
     REPLIES_SOLVED,
     TOPICS,
 )
+from app.sla import TARGET_HOURS
 
 ORDER = 10
 FIRST_TICKET_NUMBER = 1001
 RANDOM_TICKETS = 142
 HISTORY_DAYS = 91
-
-# Targets used only to make the sample data realistic: first reply and solve, in hours.
-TARGET_HOURS = {
-    "Urgent": (1, 4),
-    "High": (4, 24),
-    "Normal": (8, 72),
-    "Low": (24, 168),
-}
 
 
 def slug(text: str) -> str:

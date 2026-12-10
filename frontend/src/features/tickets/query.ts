@@ -35,6 +35,7 @@ export function readQuery(params: URLSearchParams): Required<Pick<TicketQuery, "
       .map(Number)
       .filter((n) => Number.isInteger(n) && n > 0),
     assignee: params.getAll("assignee").filter((a) => a === "unassigned" || /^\d+$/.test(a)),
+    breached: params.get("breached") === "1",
     sort: sort && SORT_KEYS.includes(sort) ? sort : DEFAULT_SORT.sort,
     order: order === "asc" || order === "desc" ? order : DEFAULT_SORT.order,
   };
@@ -47,6 +48,7 @@ export function writeQuery(query: TicketQuery): URLSearchParams {
   query.priority?.forEach((p) => params.append("priority", p));
   query.organizationId?.forEach((id) => params.append("org", String(id)));
   query.assignee?.forEach((a) => params.append("assignee", a));
+  if (query.breached) params.set("breached", "1");
   if (query.sort && (query.sort !== DEFAULT_SORT.sort || query.order !== DEFAULT_SORT.order)) {
     params.set("sort", query.sort);
     params.set("order", query.order ?? "asc");
@@ -56,7 +58,12 @@ export function writeQuery(query: TicketQuery): URLSearchParams {
 
 export function hasFilters(query: TicketQuery): boolean {
   return Boolean(
-    query.q || query.status?.length || query.priority?.length || query.organizationId?.length || query.assignee?.length,
+    query.q ||
+      query.status?.length ||
+      query.priority?.length ||
+      query.organizationId?.length ||
+      query.assignee?.length ||
+      query.breached,
   );
 }
 

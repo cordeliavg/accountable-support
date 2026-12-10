@@ -16,6 +16,7 @@ describe("ticket list address", () => {
       priority: ["Urgent" as const],
       organizationId: [3],
       assignee: ["unassigned"],
+      breached: true,
       sort: "priority" as const,
       order: "asc" as const,
     };
@@ -32,6 +33,13 @@ describe("ticket list address", () => {
       sort: "created_at",
       order: "desc",
     });
+  });
+
+  it("counts the breached filter as a filter", () => {
+    const query = readQuery(new URLSearchParams("breached=1"));
+    expect(query.breached).toBe(true);
+    expect(hasFilters(query)).toBe(true);
+    expect(writeQuery({ breached: false }).toString()).toBe("");
   });
 
   it("leaves the default sort out of the address", () => {

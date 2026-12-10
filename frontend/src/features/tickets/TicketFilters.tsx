@@ -79,6 +79,18 @@ export function TicketFilters({ query, onChange, onClear }: Props) {
         ))}
       </fieldset>
 
+      <fieldset className="chip-group">
+        <legend>SLA</legend>
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={query.breached ?? false}
+          onClick={() => onChange({ breached: !query.breached })}
+        >
+          Breached
+        </button>
+      </fieldset>
+
       <label className="select">
         <span>Organization</span>
         <select

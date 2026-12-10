@@ -10,6 +10,7 @@ from sqlalchemy import ColumnElement, Connection, Select, case, func, insert, or
 from app.db import insert_id, utcnow
 from app.deps import get_conn
 from app.models.core import PRIORITIES, STATUSES, agents, contacts, organizations, ticket_events, tickets
+from app.sla import TicketSla, ticket_sla
 
 router = APIRouter(tags=["tickets"])
 
@@ -42,6 +43,7 @@ class TicketSummary(BaseModel):
     contact: ContactRef
     organization: PersonRef
     assignee: PersonRef | None
+    sla: TicketSla
 
 
 class TicketCreate(BaseModel):
@@ -95,6 +97,7 @@ def to_summary(row) -> TicketSummary:
         contact=ContactRef(id=row.contact_id, name=row.contact_name, email=row.contact_email),
         organization=PersonRef(id=row.organization_id, name=row.organization_name),
         assignee=PersonRef(id=row.assignee_id, name=row.assignee_name) if row.assignee_id else None,
+        sla=ticket_sla(row.priority, row.created_at, row.first_answered_at, row.solved_at),
     )
 
 
@@ -122,6 +125,7 @@ def list_tickets(
     assignee: Annotated[
         list[str] | None, Query(description="Agent ids, or 'unassigned' for tickets with no assignee")
     ] = None,
+    breached: Annotated[bool, Query(description="Only tickets past a first reply or solve target")] = False,
     sort: SortKey = "created_at",
     order: Literal["asc", "desc"] = "desc",
 ) -> list[TicketSummary]:
@@ -159,7 +163,10 @@ def list_tickets(
     direction = column.asc() if order == "asc" else column.desc()
     tiebreak = tickets.c.id.asc() if order == "asc" else tickets.c.id.desc()
     query = query.order_by(direction, tiebreak)
-    return [to_summary(row) for row in conn.execute(query)]
+    rows = [to_summary(row) for row in conn.execute(query)]
+    if breached:
+        rows = [r for r in rows if r.sla.breached]
+    return rows
 
 
 def get_ticket_summary(conn: Connection, number: int) -> TicketSummary:
